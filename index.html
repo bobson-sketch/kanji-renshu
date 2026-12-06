@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>漢字れんしゅう 3年</title>
+<meta name="apple-mobile-web-app-title" content="かんじ">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#ffd23f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+/* VOICE everyday learning for a third grader: bright, friendly, every control obvious
+   IDEA a classroom blackboard question with answers picked from kanji-notebook squares, marked in red pen
+   PICTURE the green chalkboard with the sentence in chalk, the target in a yellow chalk box, red hanamaru on a right answer
+   COLOUR white notebook paper, schoolkid-hat yellow header field, board green, red-pen accent, wood frame
+   TYPE Klee One (textbook-style kanji shapes) + Zen Maru Gothic for the interface
+   LAYOUT laptop: header band, board + choices left, record panel right; phone: header, board, choices, record stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121814);--ink:light-dark(#1d2421,#eef1ec);--sub:light-dark(#5b6460,#a9b3ad);--line:light-dark(#d9e3ea,#26322c);--hat:light-dark(#ffd23f,#e3b520);--hatink:#231c00;--board:#1f5b45;--board2:#174a38;--chalk:#f6f3e8;--chalky:#ffe066;--red:light-dark(#e1352a,#ff5a4c);--wood:#b97b43;--card:light-dark(#ffffff,#1a221d);--cell:light-dark(#fbfcfd,#1d2621)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.band{padding-left:max(4vw,16px,env(safe-area-inset-left));padding-right:max(4vw,16px,env(safe-area-inset-right))}
+.top{background:var(--hat);color:var(--hatink);padding-top:max(14px,env(safe-area-inset-top));padding-bottom:14px}
+.top .in{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between}
+h1{margin:0;font:600 clamp(26px,4vw,36px)/1.1 "Klee One",serif;letter-spacing:-.01em}
+h1 small{font:700 15px "Zen Maru Gothic",sans-serif;background:var(--hatink);color:var(--hat);border-radius:99px;padding:3px 10px;margin-left:8px;vertical-align:middle}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tabs button{min-height:44px;padding:6px 18px;border-radius:99px;border:2px solid var(--hatink);background:transparent;font-weight:700;font-size:17px;color:var(--hatink)}
+.tabs button[aria-pressed=true]{background:var(--hatink);color:var(--hat)}
+.tabs .n{display:inline-block;min-width:22px;margin-left:6px;padding:0 6px;border-radius:99px;background:var(--red);color:#fff;font-size:13px;line-height:22px}
+.tabs .n:empty{display:none}
+.main{padding-top:24px;padding-bottom:max(40px,env(safe-area-inset-bottom));background-image:linear-gradient(var(--line) 1px,transparent 1px);background-size:100% 32px;background-position:0 23px}
+.wrap{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:28px;align-items:start}
+.board{position:relative;background:radial-gradient(120% 90% at 20% 10%,#2a6c53 0,var(--board) 45%,var(--board2) 100%);color:var(--chalk);border:14px solid var(--wood);border-bottom-width:26px;border-radius:10px;box-shadow:inset 0 0 0 2px #0003,inset 0 6px 22px #0004,0 6px 0 #8a5a2e;padding:18px clamp(16px,3vw,32px) 22px;min-height:290px;display:flex;flex-direction:column;font-family:"Klee One",serif}
+.board::after{content:"";position:absolute;left:18%;bottom:-20px;width:84px;height:9px;border-radius:5px;background:linear-gradient(90deg,#fff 0 46%,transparent 46% 58%,var(--chalky) 58% 100%);opacity:.9}
+.bhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-family:"Zen Maru Gothic",sans-serif;font-size:15px;color:#d5e6dc}
+.dots{display:flex;gap:5px;flex-wrap:wrap}
+.dots i{width:22px;height:22px;border:1.5px solid #ffffff59;border-radius:3px;position:relative;display:block}
+.dots i.cur{border-color:var(--chalky);border-width:2px}
+.dots i.ok::after{content:"";position:absolute;inset:3px;border:2.5px solid #ff8a80;border-radius:50%}
+.dots i.ng::after{content:"";position:absolute;left:50%;top:2px;bottom:2px;width:2.5px;background:#ff8a80;transform:rotate(35deg)}
+.q{margin:auto 0;padding:22px 0 8px;font-size:clamp(28px,5.2vw,46px);line-height:1.9;font-weight:600;text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere}
+.tg{display:inline-block;border:3px dashed var(--chalky);color:var(--chalky);border-radius:8px;padding:0 .28em;line-height:1.45;margin:0 .08em}
+.tg rt{font-size:.42em;color:#fff;font-family:"Zen Maru Gothic",sans-serif;font-weight:700}
+.ask{margin:0;font:700 17px "Zen Maru Gothic",sans-serif;color:#d5e6dc}
+.res{margin:auto 0;text-align:center;padding:10px 0}
+.res .big{font-size:clamp(56px,10vw,88px);line-height:1;font-weight:600}
+.res .big span{font-size:.4em}
+.res p{font:700 19px "Zen Maru Gothic",sans-serif;margin:12px 0 0}
+.res ul{list-style:none;padding:0;margin:14px auto 0;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;font-size:20px}
+.res li{border:1.5px dashed #ffffff80;border-radius:6px;padding:2px 10px}
+.res .hm{width:120px;height:120px;display:block;margin:0 auto -6px}
+.ch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:34px}
+.ch.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.c{position:relative;min-height:84px;padding:10px 12px;border:2.5px solid var(--ink);border-radius:14px;background-color:var(--cell);background-image:linear-gradient(90deg,transparent calc(50% - .5px),var(--line) calc(50% - .5px) calc(50% + .5px),transparent 0),linear-gradient(transparent calc(50% - .5px),var(--line) calc(50% - .5px) calc(50% + .5px),transparent 0);font:600 clamp(26px,4vw,34px)/1.2 "Klee One",serif;box-shadow:0 4px 0 var(--ink);transition:transform .08s}
+.c:hover:not(:disabled){transform:translateY(-2px)}
+.c:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.c:disabled{cursor:default}
+.c .k{position:absolute;left:10px;top:6px;font:700 13px "Zen Maru Gothic",sans-serif;color:var(--sub)}
+.c.right{border-color:var(--red);box-shadow:0 4px 0 var(--red);color:var(--red)}
+.c.wrong{opacity:.55}
+.c.wrong::after{content:"";position:absolute;left:50%;top:8px;bottom:8px;width:4px;border-radius:2px;background:var(--red);transform:rotate(32deg)}
+.mk{position:absolute;right:-12px;top:-16px;width:58px;height:58px;pointer-events:none}
+.mk path,.hm path{fill:none;stroke:var(--red);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:draw .7s ease-out forwards}
+.hm path{stroke:#ff8a80}
+@keyframes draw{to{stroke-dashoffset:0}}
+.fb{margin-top:18px;min-height:56px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
+.fb p{margin:0;font-size:19px;font-weight:700}
+.fb p b{color:var(--red)}
+.fb .ex{display:block;font-weight:500;font-size:16px;color:var(--sub)}
+.btn{min-height:48px;padding:8px 24px;border-radius:12px;border:2.5px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:700;font-size:17px}
+.btn.alt{background:transparent;color:var(--ink)}
+.btn[hidden]{display:none}
+.res .btn{border-color:var(--chalk);background:var(--chalk);color:var(--board2);margin:16px 6px 0}
+.res .btn.alt{background:transparent;color:var(--chalk)}
+.rec{background:var(--card);border:2px solid var(--ink);border-radius:14px;padding:18px 18px 16px;display:grid;gap:18px}
+.rec h2{margin:0 0 8px;font-size:17px}
+.today{display:flex;align-items:baseline;gap:8px;font-size:15px;color:var(--sub)}
+.today b{font:600 44px/1 "Klee One",serif;color:var(--ink)}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;font-size:13px;color:var(--sub)}
+.week div{aspect-ratio:1;border:1.5px solid var(--line);border-radius:4px;display:grid;place-items:center;font:600 16px "Klee One",serif;color:var(--ink);position:relative}
+.week div.on::before{content:"";position:absolute;inset:3px;border:2px solid var(--red);border-radius:50%}
+.week div.now{border-color:var(--ink)}
+.prog{display:grid;gap:10px}
+.prog .row{display:grid;grid-template-columns:4.5em minmax(0,1fr) auto;gap:8px;align-items:center;font-size:15px}
+.prog .bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden}
+.prog .bar i{display:block;height:100%;background:var(--board);border-radius:6px}
+.prog .v{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--sub);font-size:14px}
+.store{font-size:13px;color:var(--sub);margin:0;line-height:1.5}
+details{font-size:14px;color:var(--sub)}
+summary{cursor:pointer;font-weight:700;color:var(--ink);min-height:32px}
+details p{margin:6px 0}
+.reset{margin-top:6px;min-height:40px;padding:4px 14px;border-radius:10px;border:2px solid var(--sub);background:transparent;font-size:14px}
+.reset.arm{border-color:var(--red);color:var(--red)}
+.sty{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700}
+.sty span{margin-right:2px}
+.sty button{min-height:44px;padding:4px 14px;border-radius:10px;border:2px solid var(--hatink);background:#fff8;font-weight:700;font-size:16px;color:var(--hatink)}
+.sty button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.wa{margin-top:34px;display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.ti{font:600 32px/1.2 "Klee One",serif;min-height:68px;width:9em;max-width:100%;padding:6px 14px;border:2.5px solid var(--ink);border-radius:14px;background:var(--cell);color:var(--ink)}
+.ti:focus{outline:3px solid var(--red);outline-offset:2px}
+.ti.right{border-color:var(--red);color:var(--red)}
+.ti.wrong{text-decoration:line-through;text-decoration-color:var(--red);opacity:.7}
+.okr{display:flex;align-items:center;gap:6px;position:relative}
+.okr b{font:600 44px/1 "Klee One",serif;flex:none}
+.ti.s{width:5em}
+.okr .mk,.pad .mk{right:-34px;top:-22px}
+.pad{position:relative;display:flex;flex-wrap:wrap;padding:0 0 2.5px 2.5px}
+.inp{flex-basis:100%;display:flex;gap:6px}
+.inp button{min-height:44px;padding:4px 14px;border-radius:10px;border:2px solid var(--ink);background:transparent;font-weight:700;font-size:15px}
+.inp button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.sq{position:relative;border:2.5px solid var(--ink);margin:0 0 -2.5px -2.5px;background-color:var(--cell);background-image:linear-gradient(90deg,transparent calc(50% - 1px),var(--line) calc(50% - 1px) calc(50% + 1px),transparent 0),linear-gradient(transparent calc(50% - 1px),var(--line) calc(50% - 1px) calc(50% + 1px),transparent 0);display:grid;place-items:center;font-family:"Klee One",serif;color:transparent;user-select:none}
+.pad.show .sq{color:color-mix(in srgb,var(--red) 38%,transparent)}
+.pad canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn.ok{background:var(--red);border-color:var(--red);color:#fff}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.top .in{flex-direction:column;align-items:flex-start}.tabs button{padding:6px 13px;font-size:16px}.ch.three{grid-template-columns:minmax(0,1fr)}.c{min-height:68px}.board{border-width:10px 10px 20px;min-height:250px}.mk{width:48px;height:48px;right:-8px;top:-14px}}
+@media(prefers-reduced-motion:reduce){.mk path,.hm path{animation:none;stroke-dashoffset:0}.c{transition:none}}
+</style>
+</head>
+<body>
+<header class="band top"><div class="in">
+  <h1>漢字れんしゅう<small>3年</small></h1>
+  <nav class="tabs" id="tabs" aria-label="もんだいのしゅるい">
+    <button data-m="y" aria-pressed="true">読み</button>
+    <button data-m="k" aria-pressed="false">書き</button>
+    <button data-m="o" aria-pressed="false">送りがな</button>
+    <button data-m="w" aria-pressed="false">にがて<span class="n" id="wn"></span></button>
+  </nav>
+  <div class="sty" id="sty" role="group" aria-label="こたえかた"><span>こたえかた</span><button data-s="c" aria-pressed="true">えらぶ</button><button data-s="w" aria-pressed="false">書く</button></div>
+</div></header>
+<main class="band main"><div class="wrap">
+  <section aria-live="polite">
+    <div class="board" id="board">
+      <div class="bhead"><span id="ml">読み</span><div class="dots" id="dots"></div></div>
+      <div class="q" id="q">じゅんびちゅう…</div>
+      <p class="ask" id="ask"></p>
+    </div>
+    <div class="ch" id="ch"></div>
+    <div class="fb"><p id="fbt"></p><button class="btn" id="next" hidden>つぎへ</button></div>
+  </section>
+  <aside class="rec">
+    <div><h2>きょうの せいかい</h2><div class="today"><b id="tok">0</b>もん<span id="tall"></span></div></div>
+    <div><h2>この1週間</h2><div class="week" id="wk"></div></div>
+    <div><h2>おぼえた もんだい</h2><div class="prog" id="pg"></div></div>
+    <p class="store" id="store">記録を読みこんでいます…</p>
+    <details><summary>おうちの方へ</summary>
+      <p>1回10問です。読み47問・書き41問・送りがな44問を、3年で習う漢字から作っています。まちがえた問題は「にがて」にたまり、2回つづけて正解すると消えます。</p>
+      <p>送りがなは文化庁「送り仮名の付け方」の本則に合わせています。許容の書き方（例: 表わす）は正解にも不正解にも使っていません。</p>
+      <p>「こたえかた」を「書く」にすると、選択肢が出なくなります。読みと送りがなは「手で書く」か「キーボード」を選べます。手で書くときは、マスに指や Apple Pencil で書き、「こたえを見る」で正しい答えを赤で重ねて表示し、自分で「書けた」「まちがえた」をつけます。キーボードのときは自動で判定します。書きはいつも手で書きます。</p>
+      <p>キーボードでは 1〜4 で答え、Enter で次へ進めます。</p>
+      <button class="reset" id="reset">記録をすべて消す</button>
+    </details>
+  </aside>
+</div></main>
+<script>
+{
+const RY=`[病院]に行く。|びょういん|びよういん|へいいん|びょうえん
+[駅]で電車をまつ。|えき|えい|せき|やく
+[写真]をとる。|しゃしん|しゃじん|うつしん|しやしん
+[図書館]で本をかりる。|としょかん|ずしょかん|としょうかん|としょがん
+[宿題]を先にすませる。|しゅくだい|しゅくたい|やどだい|しゅうだい
+[昔話]を読んでもらう。|むかしばなし|むかしわ|せきわ|むかしはなし
+友だちと[横]にならぶ。|よこ|おう|たて|よご
+電車が[鉄橋]をわたる。|てっきょう|てつきょう|てつばし|てっぱし
+[湖]でボートにのる。|みずうみ|こ|いけ|うみ
+[世界]は広い。|せかい|せいかい|よかい|せがい
+へやの[温度]をはかる。|おんど|おんと|うんど|あたたど
+かぜの[薬]をのむ。|くすり|やく|くずり|がく
+[次]の人どうぞ。|つぎ|じ|し|つき
+[坂道]をのぼる。|さかみち|はんみち|さかどう|ざかみち
+[太陽]がのぼる。|たいよう|たいよ|だいよう|たよう
+夏休みの[予定]を立てる。|よてい|ようてい|よじょう|よさだ
+[両手]を上げる。|りょうて|りょうしゅ|りょて|ふたて
+[緑色]のはっぱ。|みどりいろ|りょくしょく|みどりしょく|みとりいろ
+[童話]の本を読む。|どうわ|とうわ|わらべわ|どうはなし
+[羊]が草を食べる。|ひつじ|よう|やぎ|ひじつ
+[港]に船が着く。|みなと|こう|みさき|ふなと
+[学級]会で話し合う。|がっきゅう|がくきゅう|がっこう|がくしゅう
+[笛]をふく。|ふえ|てき|ふゆ|ひえ
+[始業式]に出る。|しぎょうしき|しごうしき|はじめしき|しぎょうしょく
+[自由]に絵をかく。|じゆう|じゅう|じよう|じゆ
+お店で[品物]をえらぶ。|しなもの|ひんぶつ|しなぶつ|ひんもの
+[都会]にすむ。|とかい|つかい|とがい|みやこかい
+ひざから[血]が出る。|ち|けつ|ぢ|ちい
+工作の[道具]をそろえる。|どうぐ|どうく|とうぐ|みちぐ
+木の[根]がのびる。|ね|こん|ねっこ|め
+海に[島]が見える。|しま|とう|じま|しも
+[鼻]がつまる。|はな|び|はね|ひな
+[寒い]朝。|さむい|かんい|さぶい|つめたい
+家族で[旅行]に行く。|りょこう|りょうこう|りょぎょう|たびこう
+[銀行]にお金をあずける。|ぎんこう|きんこう|ぎんぎょう|ぎんいき
+[農家]の人が米を作る。|のうか|のうけ|のか|のうや
+お正月に[着物]を着る。|きもの|ちゃくもの|きぶつ|つきもの
+[反対]の方向へ歩く。|はんたい|はんだい|たんたい|はんつい
+ピアノを[練習]する。|れんしゅう|れんじゅう|れいしゅう|ねりしゅう
+[部屋]をかたづける。|へや|ぶや|べや|ぶおく
+[真ん中]に立つ。|まんなか|しんなか|まなか|まんちゅう
+[平和]なせかい。|へいわ|ひらわ|へいは|びょうわ
+[急行]電車にのる。|きゅうこう|きゅうぎょう|いそぎこう|きゅこう
+[動物]園に行く。|どうぶつ|どうもつ|うごぶつ|どうぶ
+[地球]は丸い。|ちきゅう|じきゅう|ちきゅ|ちだま
+[発表]会でうたう。|はっぴょう|はつひょう|はっぽう|はつぴょう
+[問題]をとく。|もんだい|もんたい|といだい|もんでい`;
+const RK=`[びょういん]に行く。|病院|病員|秒院|病完
+[かかり]の仕事をする。|係|系|糸|保
+[かい]だんを上る。|階|界|皆|開
+[としょかん]で本を読む。|図書館|図書官|図書間|図書感
+[えき]まで歩く。|駅|訳|験|馬
+[しゅくだい]をする。|宿題|宿第|宿代|祝題
+[みずうみ]のまわりを歩く。|湖|胡|潮|渦
+[たいよう]がまぶしい。|太陽|太洋|大陽|太様
+新しい[ようふく]を買う。|洋服|羊服|様服|洋福
+[どうろ]をわたる。|道路|道略|動路|道露
+[はこ]におもちゃを入れる。|箱|相|筆|管
+[ふで]で字を書く。|筆|箱|笛|等
+[ふえ]をふく。|笛|筆|苗|第
+[だい]一回の会。|第|弟|題|代
+[ぎんこう]に行く。|銀行|根行|鉄行|銀幸
+[のうか]の人が米を作る。|農家|濃家|能家|農科
+[すいえい]をならう。|水泳|水永|水詠|氷泳
+池に[こおり]がはる。|氷|永|水|泳
+物語の[しゅじんこう]。|主人公|住人公|主人校|王人公
+[じゅうしょ]を書く。|住所|主所|柱所|住書
+[でんちゅう]に鳥が止まる。|電柱|電注|電住|電駐
+車に[ちゅうい]する。|注意|柱意|注医|住意
+[いしゃ]にみてもらう。|医者|意者|区者|医看
+かぜの[くすり]をのむ。|薬|楽|葉|落
+木の[は]が落ちる。|葉|歯|羽|波
+ねる前に[は]をみがく。|歯|葉|羽|波
+海の[なみ]がよせる。|波|皮|破|液
+りんごの[かわ]をむく。|皮|川|革|波
+[さか]を上る。|坂|板|阪|反
+木の[いた]で工作をする。|板|坂|版|返
+家族で[りょこう]に行く。|旅行|族行|旅向|施行
+[かぞく]で出かける。|家族|家旅|家属|家続
+[きゅうこう]電車にのる。|急行|級行|究行|急向
+先生に[そうだん]する。|相談|想談|相淡|送談
+[どうぶつ]園に行く。|動物|働物|重物|動仏
+天ぷらの[あぶら]がはねる。|油|由|抽|曲
+ピアノの[きょく]をひく。|曲|由|典|局
+[にわ]で遊ぶ。|庭|廷|底|定
+[まめ]まきをする。|豆|頭|登|立
+[うんどう]会で走る。|運動|運働|連動|軍動
+[あんしん]する。|安心|案心|安新|宴心`;
+const RO=`荷物が[かるい]。|軽い|軽るい|軽かるい
+えんぴつが[みじかい]。|短い|短かい|短じかい
+[うつくしい]花。|美しい|美くしい|美つくしい
+[あたたかい]スープ。|温かい|温たかい|温い
+[かなしい]お話。|悲しい|悲なしい|悲い
+息が[くるしい]。|苦しい|苦るしい|苦い
+今日は[さむい]。|寒い|寒むい|寒さむい
+夏は[あつい]。|暑い|暑つい|暑あつい
+この川は[ふかい]。|深い|深かい|深ふかい
+足が[はやい]。|速い|速やい|速はやい
+かばんが[おもい]。|重い|重もい|重おもい
+[わるい]ことをしない。|悪い|悪るい|悪わるい
+外が[くらい]。|暗い|暗らい|暗くらい
+二つの長さが[ひとしい]。|等しい|等い|等としい
+[しあわせ]な時間。|幸せ|幸わせ|幸あわせ
+[さいわい]、雨はやんだ。|幸い|幸わい|幸さいわい
+じゅぎょうを[はじめる]。|始める|始じめる|始る
+本を[かえす]。|返す|返えす|返かえす
+言葉の意味を[しらべる]。|調べる|調らべる|調る
+ボールを[なげる]。|投げる|投る|投なげる
+公園で[あそぶ]。|遊ぶ|遊そぶ|遊あそぶ
+こまっている人を[たすける]。|助ける|助すける|助る
+はさみを[つかう]。|使う|使かう|使つかう
+ピアノを[ならう]。|習う|習らう|習ならう
+前に[すすむ]。|進む|進すむ|進すすむ
+川が[ながれる]。|流れる|流がれる|流る
+つくえの上を[ととのえる]。|整える|整のえる|整とのえる
+手紙を[おくる]。|送る|送くる|送おくる
+学校へ[いそぐ]。|急ぐ|急そぐ|急いぐ
+火が[きえる]。|消える|消る|消きえる
+黒板の字を[うつす]。|写す|写つす|写うつす
+山に[のぼる]。|登る|登ぼる|登のぼる
+プールで[およぐ]。|泳ぐ|泳よぐ|泳およぐ
+プリントを[くばる]。|配る|配ばる|配くばる
+やくそくを[まもる]。|守る|守もる|守まもる
+ごみを[ひろう]。|拾う|拾ろう|拾ひろう
+テストを[うける]。|受ける|受る|受うける
+木を[うえる]。|植える|植る|植うえる
+朝早く[おきる]。|起きる|起ぎる|起おきる
+荷物を[はこぶ]。|運ぶ|運こぶ|運はこぶ
+みんなが[あつまる]。|集まる|集つまる|集あつまる
+本を[ひらく]。|開く|開らく|開ひらく
+まどを[あける]。|開ける|開る|開あける
+手を[あたためる]。|温める|温ためる|温る`;
+
+const MODES={y:"読み",k:"書き",o:"送りがな",w:"にがて"};
+const ASK={y:"かこみの 読みかたは どれ？",k:"かこみを 漢字で書くと どれ？",o:"正しい 送りがなは どれ？"};
+const ALL=[];
+const parse=(src,m)=>src.trim().split("\n").forEach(l=>{const p=l.split("|");const t=p[0].match(/\[(.+?)\]/)[1];ALL.push({id:m+":"+(m==="y"?t:p[1]),m,s:p[0],t,a:p[1],d:p.slice(2)})});
+parse(RY,"y");parse(RK,"k");parse(RO,"o");
+const BY={};ALL.forEach(it=>BY[it.id]=it);
+
+const LS="kanji3-rec-v1";
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const norm=r=>({v:1,items:(r&&typeof r.items==="object"&&r.items)||{},days:(r&&typeof r.days==="object"&&r.days)||{},updated:(r&&+r.updated)||0});
+let rec=norm(null);
+try{rec=norm(JSON.parse(localStorage.getItem(LS)||"null"))}catch(e){}
+const st=id=>rec.items[id]||{o:0,n:0,s:0,w:false};
+
+let db=null,uid=null,saving=false,again=false,saveT=0;
+const $=id=>document.getElementById(id);
+const setStore=k=>{$("store").textContent=k==="cloud"?"記録は claude.ai のアカウントに保存しています。iPad と Mac のどちらで開いても同じ記録になります。":k==="wait"?"記録の保存先につながるのを待っています。この端末にも保存しています。":"記録はこの端末の中だけに保存しています。べつの端末とは共有されません。"};
+const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(rec))}catch(e){}};
+const ref=()=>db.doc("data/users/"+uid+"/progress");
+async function pushNow(){
+  if(!db)return;
+  if(saving){again=true;return}
+  saving=true;
+  try{await ref().set(JSON.parse(JSON.stringify(rec)));setStore("cloud")}
+  catch(e){if(e&&e.code==="unavailable"){again=true}else{db=null;setStore("local")}}
+  saving=false;
+  if(again){again=false;setTimeout(pushNow,1500+Math.random()*1000)}
+}
+const save=()=>{rec.updated=Date.now();saveLocal();clearTimeout(saveT);saveT=setTimeout(pushNow,1200)};
+function merge(a,b){
+  const out=norm(null);
+  for(const id of new Set([...Object.keys(a.items),...Object.keys(b.items)])){
+    const x=a.items[id],y=b.items[id];
+    out.items[id]=!x?y:!y?x:((y.o+y.n)>(x.o+x.n)?y:x);
+  }
+  for(const d of new Set([...Object.keys(a.days),...Object.keys(b.days)])){
+    const x=a.days[d]||{o:0,n:0},y=b.days[d]||{o:0,n:0};
+    out.days[d]=(y.o+y.n)>(x.o+x.n)?y:x;
+  }
+  out.updated=Math.max(a.updated,b.updated);
+  return out;
+}
+async function connect(){
+  const timer=setTimeout(()=>{if(!db)setStore("wait")},10000);
+  try{
+    if(!window.claude||!window.claude.use){clearTimeout(timer);setStore("local");return}
+    const [d,u]=await Promise.all([window.claude.use("db"),window.claude.use("user")]);
+    if(!d||!u){clearTimeout(timer);setStore("local");return}
+    uid=await u.id();
+    if(!uid){clearTimeout(timer);setStore("local");return}
+    db=d;
+    const snap=await ref().get();
+    clearTimeout(timer);
+    const remote=snap.exists?norm(snap.data()):null;
+    const before=JSON.stringify(remote);
+    rec=remote?merge(rec,remote):rec;
+    saveLocal();renderRec();
+    if(JSON.stringify(rec)!==before&&Object.keys(rec.items).length)pushNow();else setStore("cloud");
+  }catch(e){clearTimeout(timer);db=null;setStore("local")}
+}
+
+let S=null;
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const weak=()=>ALL.filter(it=>st(it.id).w);
+function pick(mode){
+  const pool=(mode==="w"?weak():ALL.filter(it=>it.m===mode)).map(it=>{const s=st(it.id);return{it,w:s.w?4:(s.o+s.n===0?3:(s.o<2?2:1))*(0.5+Math.random())}});
+  pool.sort((a,b)=>b.w-a.w);
+  return shuffle(pool.slice(0,10).map(p=>p.it.id));
+}
+let STYLE="c";
+try{STYLE=localStorage.getItem("kanji3-style")==="w"?"w":"c"}catch(e){}
+let INP="pen";
+try{INP=localStorage.getItem("kanji3-input")==="key"?"key":"pen"}catch(e){}
+const ASKW={y:"かこみの 読みかたを ひらがなで 書こう（あまったマスは あけておく）",k:"かこみを 漢字で マスに 書こう",o:"送りがなを ひらがなで 書こう（あまったマスは あけておく）"};
+const normK=s=>s.normalize("NFKC").replace(/[\s。、]/g,"").replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60));
+const kanOf=it=>it.a.match(/^[^ぁ-ゟ]+/)[0];
+const okuriOf=it=>it.a.slice(kanOf(it).length);
+function newRound(mode){
+  S={mode,style:STYLE,list:pick(mode),i:0,res:[],sel:null,opts:null,val:"",okw:null,rev:false};
+  if(S.list.length)S.opts=shuffle([BY[S.list[0]].a,...BY[S.list[0]].d]);
+  render();
+}
+
+const hana=(()=>{let p=[];for(let k=0;k<=90;k++){const t=k/90*Math.PI*2*2.3,r=3+k/90*20;p.push([50+r*Math.cos(t),50+r*Math.sin(t)*.92])}
+  for(let k=0;k<=160;k++){const t=k/160*Math.PI*2-0.4,r=37+7*Math.abs(Math.sin(t*4.5));p.push([50+r*Math.cos(t),50+r*Math.sin(t)])}
+  return"M"+p.map(q=>q[0].toFixed(1)+" "+q[1].toFixed(1)).join("L")})();
+const hm=cls=>`<svg class="${cls}" viewBox="0 0 100 100" aria-hidden="true"><path pathLength="1" d="${hana}"/></svg>`;
+
+const ruby=it=>it.m==="y"?`<ruby>${it.t}<rt>${it.a}</rt></ruby>`:`<ruby>${it.a}<rt>${it.t}</rt></ruby>`;
+function explain(it){
+  if(it.m==="y")return`「${it.t}」は「${it.a}」と読みます。`;
+  if(it.m==="k")return`「${it.t}」は「${it.a}」と書きます。`;
+  const kan=it.a.match(/^[^ぁ-ゟ]+/)[0],ok=it.a.slice(kan.length),stem=it.t.slice(0,it.t.length-ok.length);
+  return`${kan}（${stem}）＋「${ok}」。漢字のあとに「${ok}」を送ります。`;
+}
+
+function renderTabs(){
+  document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.m===S.mode)));
+  const n=weak().length;$("wn").textContent=n?String(n):"";
+}
+function renderDots(){
+  $("dots").innerHTML=S.list.map((_,k)=>`<i class="${k<S.res.length?(S.res[k].ok?"ok":"ng"):(k===S.i&&!S.done?"cur":"")}"></i>`).join("");
+}
+function render(){
+  renderTabs();renderRec();
+  const b=$("board");
+  $("ml").textContent=MODES[S.mode];
+  $("ch").innerHTML="";$("fbt").textContent="";$("next").hidden=true;
+  if(!S.list.length){
+    $("dots").innerHTML="";
+    $("q").innerHTML=`<span class="res"><span style="font-size:.7em">にがての もんだいは ありません</span></span>`;
+    $("ask").textContent="まちがえた もんだいが ここに たまります。";
+    return;
+  }
+  if(S.done)return renderResult();
+  renderDots();
+  const it=BY[S.list[S.i]];
+  $("q").innerHTML=it.s.replace(/\[(.+?)\]/,`<span class="tg" id="tg">$1</span>`);
+  $("ask").textContent=(S.mode==="w"?"にがて・"+MODES[it.m]+"　":"")+(S.style==="w"?ASKW:ASK)[it.m];
+  if(S.style==="w")renderWrite(it);
+  else{
+    const ch=$("ch");ch.className="ch"+(S.opts.length===3?" three":"");
+    ch.innerHTML=S.opts.map((o,k)=>`<button class="c" data-k="${k}"><span class="k">${k+1}</span>${o}</button>`).join("");
+  }
+  if(S.sel!==null)showAnswer(false);
+}
+function renderWrite(it){
+  const ch=$("ch");ch.className="wa";
+  const pen=it.m==="k"||INP==="pen";
+  const sw=it.m==="k"?"":`<div class="inp" role="group" aria-label="書きかた"><button data-i="pen" aria-pressed="${INP==="pen"}">手で書く</button><button data-i="key" aria-pressed="${INP==="key"}">キーボード</button></div>`;
+  if(pen){
+    const ans=[...(it.m==="o"?okuriOf(it):it.a)],n=it.m==="k"?ans.length:Math.max(ans.length,it.m==="o"?3:6),chars=Array.from({length:n},(_,k)=>ans[k]||""),W=(ch.clientWidth||320)-(it.m==="o"?80:4);
+    const cell=it.m==="k"?Math.max(90,Math.min(n===1?220:170,Math.floor(W/n))):Math.max(54,Math.min(130,Math.floor(W/n)));
+    const pad=`<div class="pad" id="pad" aria-label="ここに書く">${chars.map(c=>`<span class="sq" style="width:${cell}px;height:${cell}px;font-size:${Math.round(cell*.78)}px">${c}<canvas></canvas></span>`).join("")}</div>`;
+    ch.innerHTML=sw+(it.m==="o"?`<div class="okr"><b style="font-size:${Math.round(cell*.78)}px">${kanOf(it)}</b>${pad}</div>`:pad)+`<div class="btns" id="wb"><button class="btn alt" id="clr">けす</button><button class="btn" id="rev">こたえを見る</button></div>`;
+    setupPad();
+    if(S.rev&&S.sel===null){S.rev=false;reveal()}
+    return;
+  }
+  ch.innerHTML=sw+`<div class="okr">${it.m==="o"?`<b>${kanOf(it)}</b>`:""}<input class="ti${it.m==="o"?" s":""}" id="ti" type="text" lang="ja" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="${it.m==="o"?"送りがな":"読みかた"}をひらがなで"></div><button class="btn" id="sub">こたえる</button>`;
+  const ti=$("ti");ti.value=S.val||"";
+  ti.addEventListener("input",()=>{S.val=ti.value});
+  if(S.sel===null)setTimeout(()=>ti.focus({preventScroll:true}),0);
+}
+function setupPad(){
+  const ink=getComputedStyle(document.body).color,dpr=window.devicePixelRatio||1;
+  document.querySelectorAll("#pad canvas").forEach(cv=>{
+    const r=cv.getBoundingClientRect();
+    cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);
+    const g=cv.getContext("2d");g.scale(dpr,dpr);
+    g.lineCap="round";g.lineJoin="round";g.strokeStyle=g.fillStyle=ink;g.lineWidth=Math.max(3.5,r.height*.055);
+    let down=false,last=null;
+    const pos=e=>{const b=cv.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
+    cv.addEventListener("pointerdown",e=>{if(S.sel!==null||S.rev)return;down=true;try{cv.setPointerCapture(e.pointerId)}catch(x){}last=pos(e);g.beginPath();g.arc(last[0],last[1],g.lineWidth/2,0,Math.PI*2);g.fill();e.preventDefault()});
+    cv.addEventListener("pointermove",e=>{if(!down)return;const evs=e.getCoalescedEvents?e.getCoalescedEvents():[];g.beginPath();g.moveTo(last[0],last[1]);for(const v of(evs.length?evs:[e])){last=pos(v);g.lineTo(last[0],last[1])}g.stroke();e.preventDefault()});
+    const end=()=>{down=false};
+    cv.addEventListener("pointerup",end);cv.addEventListener("pointercancel",end);
+  });
+}
+function clearPad(){
+  if(S.rev||S.sel!==null)return;
+  document.querySelectorAll("#pad canvas").forEach(cv=>{const g=cv.getContext("2d");g.save();g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);g.restore()});
+}
+const REVTIP={k:"とめ・はね・画の数まで合っていたら「書けた」をおそう。",y:"文字の数、小さい「ゃ・ゅ・ょ・っ」、てん（゛）・まる（゜）まで合っていたら「書けた」をおそう。",o:"漢字のあとに書いた ひらがなが、文字の数まで ぴったり同じなら「書けた」をおそう。"};
+function reveal(){
+  if(S.sel!==null||S.rev)return;
+  S.rev=true;const it=BY[S.list[S.i]];
+  $("pad").classList.add("show");$("tg").innerHTML=ruby(it);
+  const sw=document.querySelector("#ch .inp");if(sw)sw.remove();
+  $("wb").innerHTML=`<button class="btn ok" id="selfok">○ 書けた</button><button class="btn alt" id="selfng">× まちがえた</button>`;
+  $("fbt").innerHTML=`正しい答えを 赤で重ねました。<span class="ex">自分の字とくらべて、${REVTIP[it.m]}</span>`;
+  $("selfok").focus({preventScroll:true});
+}
+function submitTyped(){
+  if(S.sel!==null||S.done)return;
+  const it=BY[S.list[S.i]],ti=$("ti"),v=normK(ti.value);
+  if(!v){ti.focus();return}
+  S.val=ti.value;
+  grade(it.m==="y"?v===it.a:(v===okuriOf(it)||v===it.a));
+}
+function record(ok){
+  const it=BY[S.list[S.i]],s={...st(it.id)};
+  if(ok){s.o++;s.s=(s.s||0)+1;if(s.w&&s.s>=2)s.w=false}else{s.n++;s.s=0;s.w=true}
+  rec.items[it.id]=s;
+  const d=today(),dd=rec.days[d]||{o:0,n:0};rec.days[d]={o:dd.o+(ok?1:0),n:dd.n+(ok?0:1)};
+  S.res.push({id:it.id,ok});
+  save();showAnswer(true);renderTabs();renderRec();renderDots();
+}
+function answer(k){
+  if(S.sel!==null||S.done||!S.list.length)return;
+  S.sel=k;S.okw=S.opts[k]===BY[S.list[S.i]].a;record(S.okw);
+}
+function grade(ok){
+  if(S.sel!==null||S.done||!S.list.length)return;
+  S.sel="w";S.okw=ok;record(ok);
+}
+function showAnswer(fresh){
+  const it=BY[S.list[S.i]],ok=S.okw;
+  if(S.sel==="w"){
+    const ti=$("ti"),sb=$("sub"),wb=$("wb");
+    if(sb)sb.remove();if(wb)wb.remove();
+    if(ti){ti.value=S.val||"";ti.disabled=true;ti.classList.add(ok?"right":"wrong");if(ok)ti.parentElement.insertAdjacentHTML("beforeend",hm("mk"))}
+    const pd=$("pad"),sw=document.querySelector("#ch .inp");if(sw)sw.remove();
+    if(pd){pd.classList.add("show");if(ok)pd.insertAdjacentHTML("beforeend",hm("mk"))}
+  }else document.querySelectorAll("#ch .c").forEach((c,k)=>{c.disabled=true;if(S.opts[k]===it.a){c.classList.add("right");c.insertAdjacentHTML("beforeend",hm("mk"))}else if(k===S.sel)c.classList.add("wrong")});
+  $("tg").innerHTML=ruby(it);
+  const self=S.sel==="w"&&!!$("pad");
+  const head=ok?(self?"<b>書けた！</b>":"<b>せいかい！</b>"):(self?`つぎは 書けるように しよう。正しくは <b>${it.a}</b>`:`ざんねん。正しくは <b>${it.a}</b>`);
+  $("fbt").innerHTML=head+`<span class="ex">${explain(it)}</span>`;
+  const nb=$("next");nb.hidden=false;nb.textContent=S.i+1<S.list.length?"つぎへ":"けっかを見る";
+  if(fresh)nb.focus({preventScroll:true});
+}
+function next(){
+  if(S.sel===null)return;
+  S.i++;S.sel=null;S.val="";S.okw=null;S.rev=false;S.style=STYLE;
+  if(S.i>=S.list.length){S.done=true}else{const it=BY[S.list[S.i]];S.opts=shuffle([it.a,...it.d])}
+  render();
+}
+function renderResult(){
+  renderDots();
+  const good=S.res.filter(r=>r.ok).length,tot=S.res.length,miss=S.res.filter(r=>!r.ok).map(r=>BY[r.id]);
+  const msg=good===tot?"ぜんもん せいかい！":good>=tot*0.7?"よくできました！":"まちがえた漢字を もう一度 見てみよう。";
+  $("q").innerHTML=`<span class="res" style="display:block">${good>=tot*0.7?hm("hm"):""}<span class="big">${good}<span> / ${tot}</span></span>
+    <p>${msg}</p>${miss.length?`<ul>${miss.map(it=>`<li><ruby>${it.m==="y"?it.t:it.a}<rt>${it.m==="y"?it.a:it.t}</rt></ruby></li>`).join("")}</ul>`:""}
+    <button class="btn" id="again">もう一回</button>${weak().length&&S.mode!=="w"?`<button class="btn alt" id="toweak">にがてをやる</button>`:""}</span>`;
+  $("ask").textContent="";
+}
+function renderRec(){
+  const t=rec.days[today()]||{o:0,n:0};
+  $("tok").textContent=String(t.o);$("tall").textContent=t.o+t.n?`（${t.o+t.n}もん中）`:"";
+  const W="日月火水木金土",cells=[];
+  for(let k=6;k>=0;k--){const d=new Date();d.setDate(d.getDate()-k);const key=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");const v=rec.days[key]||{o:0,n:0};cells.push({w:W[d.getDay()],o:v.o,now:k===0})}
+  $("wk").innerHTML=cells.map(c=>`<span>${c.w}</span>`).join("")+cells.map(c=>`<div class="${c.o>=10?"on":""} ${c.now?"now":""}" title="${c.o}もん">${c.o||""}</div>`).join("");
+  $("pg").innerHTML=["y","k","o"].map(m=>{const its=ALL.filter(it=>it.m===m),got=its.filter(it=>{const s=st(it.id);return s.o>0&&!s.w}).length;return`<div class="row"><span>${MODES[m]}</span><div class="bar"><i style="width:${(got/its.length*100).toFixed(1)}%"></i></div><span class="v">${got} / ${its.length}</span></div>`}).join("");
+}
+
+$("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)newRound(b.dataset.m)});
+$("ch").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.classList.contains("c"))answer(+b.dataset.k);
+  else if(b.id==="sub")submitTyped();
+  else if(b.id==="clr")clearPad();
+  else if(b.id==="rev")reveal();
+  else if(b.id==="selfok")grade(true);
+  else if(b.id==="selfng")grade(false);
+  else if(b.dataset.i&&b.dataset.i!==INP&&S.sel===null&&!S.rev){INP=b.dataset.i;try{localStorage.setItem("kanji3-input",INP)}catch(x){}render()}
+});
+const renderSty=()=>document.querySelectorAll("#sty button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.s===STYLE)));
+$("sty").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b||b.dataset.s===STYLE)return;
+  STYLE=b.dataset.s;try{localStorage.setItem("kanji3-style",STYLE)}catch(x){}
+  renderSty();
+  if(S.sel===null&&!S.done){S.style=STYLE;S.val="";S.rev=false;render()}
+});
+$("next").addEventListener("click",next);
+$("board").addEventListener("click",e=>{if(e.target.id==="again")newRound(S.mode);if(e.target.id==="toweak")newRound("w")});
+document.addEventListener("keydown",e=>{
+  if(e.target.closest&&e.target.closest("summary,details button"))return;
+  if(e.target.id==="ti"){if(e.key==="Enter"&&!e.isComposing&&e.keyCode!==229){submitTyped();e.preventDefault()}return}
+  const n=+e.key;
+  if(n>=1&&S.style!=="w"&&S.opts&&n<=S.opts.length&&S.sel===null&&!S.done){answer(n-1);e.preventDefault()}
+  else if(e.key==="Enter"&&S.sel!==null&&document.activeElement!==$("next")){next();e.preventDefault()}
+});
+const rb=$("reset");let armT=0;
+rb.addEventListener("click",()=>{
+  if(!rb.classList.contains("arm")){rb.classList.add("arm");rb.textContent="本当に消す（もう一度おす）";clearTimeout(armT);armT=setTimeout(()=>{rb.classList.remove("arm");rb.textContent="記録をすべて消す"},4000);return}
+  clearTimeout(armT);rb.classList.remove("arm");rb.textContent="記録をすべて消す";
+  rec=norm(null);save();newRound(S.mode==="w"?"y":S.mode);
+});
+
+function start(data){
+  const h=data&&data.S;
+  renderSty();
+  if(h&&MODES[h.mode]&&Array.isArray(h.list)&&h.list.every(id=>BY[id])){S=h;S.style=S.style||STYLE;if(S.sel!==null&&S.okw==null&&typeof S.sel==="number")S.okw=S.opts[S.sel]===BY[S.list[S.i]].a;render()}else newRound("y");
+  if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)window.claude.hot.snapshot(()=>({S}));
+  connect();
+}
+const hot=window.claude&&window.claude.hot;
+if(hot&&hot.ready)hot.ready(start);else start((hot&&hot.data)||{});
+}
+</script>
+</body>
+</html>
