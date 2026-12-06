@@ -578,5 +578,10 @@ const hot=window.claude&&window.claude.hot;
 if(hot&&hot.ready)hot.ready(start);else start((hot&&hot.data)||{});
 }
 </script>
+<script>
+// 記録を消されにくくする（容量が足りないときの自動削除の対象から外すよう頼む）と、電波がなくても開けるようにする
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
 </body>
 </html>
