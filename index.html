@@ -119,9 +119,10 @@ details p{margin:6px 0}
 .inp button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .sq{position:relative;border:2.5px solid var(--ink);margin:0 0 -2.5px -2.5px;background-color:var(--cell);background-image:linear-gradient(90deg,transparent calc(50% - 1px),var(--line) calc(50% - 1px) calc(50% + 1px),transparent 0),linear-gradient(transparent calc(50% - 1px),var(--line) calc(50% - 1px) calc(50% + 1px),transparent 0);display:grid;place-items:center;font-family:"Klee One",serif;color:transparent;user-select:none}
 .pad.show .sq{color:color-mix(in srgb,var(--red) 38%,transparent)}
-.pad canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.pad canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;touch-action:pinch-zoom;cursor:crosshair}
 .twohint{display:none;flex-basis:100%;margin:0;font-size:13px;color:var(--sub)}
 @media(pointer:coarse) and (max-width:700px){.twohint{display:block}}
+@supports not (touch-action:pinch-zoom){.tz{display:none}}
 .btns{display:flex;flex-wrap:wrap;gap:10px}
 .btn.ok{background:var(--red);border-color:var(--red);color:#fff}
 @media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
@@ -433,7 +434,7 @@ function renderWrite(it){
     const ans=[...(it.m==="o"?okuriOf(it):it.a)],n=it.m==="k"?ans.length:Math.max(ans.length,it.m==="o"?3:6),chars=Array.from({length:n},(_,k)=>ans[k]||""),W=(ch.clientWidth||320)-(it.m==="o"?80:4);
     const cell=it.m==="k"?Math.max(90,Math.min(n===1?220:170,Math.floor(W/n))):Math.max(54,Math.min(130,Math.floor(W/n)));
     const pad=`<div class="pad" id="pad" aria-label="ここに書く">${chars.map(c=>`<span class="sq" style="width:${cell}px;height:${cell}px;font-size:${Math.round(cell*.78)}px">${c}<canvas></canvas></span>`).join("")}</div>`;
-    ch.innerHTML=sw+(it.m==="o"?`<div class="okr"><b style="font-size:${Math.round(cell*.78)}px">${kanOf(it)}</b>${pad}</div>`:pad)+`<p class="twohint">2ほんの ゆびで うえ・したに うごかせるよ</p><div class="btns" id="wb"><button class="btn alt" id="clr">けす</button><button class="btn" id="rev">こたえを見る</button></div>`;
+    ch.innerHTML=sw+(it.m==="o"?`<div class="okr"><b style="font-size:${Math.round(cell*.78)}px">${kanOf(it)}</b>${pad}</div>`:pad)+`<p class="twohint">2ほんの ゆびで うごかせるよ<span class="tz">。ひろげると おおきく なるよ</span></p><div class="btns" id="wb"><button class="btn alt" id="clr">けす</button><button class="btn" id="rev">こたえを見る</button></div>`;
     setupPad();
     if(S.rev&&S.sel===null){S.rev=false;reveal()}
     return;
@@ -445,7 +446,8 @@ function renderWrite(it){
 }
 /* 書くマスの上では 1 本指は書く用。2 本指でページをスクロールする */
 let padSnap=null;
-function twoFinger(el,onStart){let y=null;const mid=e=>(e.touches[0].clientY+e.touches[1].clientY)/2;el.addEventListener("touchstart",e=>{if(e.touches.length===2){y=mid(e);if(onStart)onStart()}},{passive:true});el.addEventListener("touchmove",e=>{if(y===null||e.touches.length<2)return;const n=mid(e);window.scrollBy(0,y-n);y=n;e.preventDefault()},{passive:false});const end=e=>{if(e.touches.length<2)y=null};el.addEventListener("touchend",end);el.addEventListener("touchcancel",end)}
+const NATIVE2=!!(window.CSS&&CSS.supports&&CSS.supports("touch-action","pinch-zoom"));
+function twoFinger(el,onStart){let y=null;const mid=e=>(e.touches[0].clientY+e.touches[1].clientY)/2;el.addEventListener("touchstart",e=>{if(e.touches.length===2){y=mid(e);if(onStart)onStart()}},{passive:true});el.addEventListener("touchmove",e=>{if(NATIVE2||y===null||e.touches.length<2)return;const n=mid(e);window.scrollBy(0,y-n);y=n;e.preventDefault()},{passive:false});const end=e=>{if(e.touches.length<2)y=null};el.addEventListener("touchend",end);el.addEventListener("touchcancel",end)}
 twoFinger($("ch"),()=>{if(padSnap){padSnap.g.putImageData(padSnap.img,0,0);padSnap.stop();padSnap=null}});
 function setupPad(){
   const ink=getComputedStyle(document.body).color,dpr=window.devicePixelRatio||1;
