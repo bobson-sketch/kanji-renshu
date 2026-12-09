@@ -47,7 +47,7 @@ h1 small{font:700 15px "Zen Maru Gothic",sans-serif;background:var(--hatink);col
 .held{pointer-events:none;opacity:.55;transition:opacity .2s}
 .tm{display:block;height:5px;width:100%;border-radius:3px;background:#ff8a80;opacity:.6;margin:8px 0 2px;animation:tm linear forwards}@keyframes tm{to{width:0}}
 .dots i.r{border-style:dashed}
-.re{display:inline-block;margin:0 0 4px;padding:1px 12px;border-radius:99px;background:#ff8a80;color:#2b1414;font-weight:700;font-size:15px}.re.rv{background:#8cc2ff;color:#0d2440}
+.re{display:inline-block;margin:0 0 4px;padding:1px 12px;border-radius:99px;background:#ff8a80;color:#2b1414;font-weight:700;font-size:15px}.re.rv{background:#8cc2ff;color:#0d2440}.kf{display:block;margin:8px 0;padding:8px 14px;border-radius:16px;background:light-dark(#f3e8ff,#33204d);border:3px solid #8e5bd8;font-size:15px}.kf b{display:block;font-size:20px;font-weight:900}
 .gold{margin:8px 0;padding:8px 14px;border-radius:16px;background:#fff3c4;color:#3b2a06;border:3px solid #e8b400;font-size:16px}.gold b{display:block;font-size:22px}.gold p{margin:2px 0}
 .dots i.cur{border-color:var(--chalky);border-width:2px}
 .dots i.ok::after{content:"";position:absolute;inset:3px;border:2.5px solid #ff8a80;border-radius:50%}
@@ -605,7 +605,7 @@ const BY={};ALL.forEach(it=>BY[it.id]=it);
 
 const LS="kanji3-rec-v1";
 const today=(o=0)=>{const d=new Date();d.setDate(d.getDate()-o);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
-const norm=r=>({v:1,items:(r&&typeof r.items==="object"&&r.items)||{},days:(r&&typeof r.days==="object"&&r.days)||{},gd:(r&&typeof r.gd==="object"&&r.gd)||{},updated:(r&&+r.updated)||0});
+const norm=r=>({v:1,items:(r&&typeof r.items==="object"&&r.items)||{},days:(r&&typeof r.days==="object"&&r.days)||{},gd:(r&&typeof r.gd==="object"&&r.gd)||{},kf:(r&&typeof r.kf==="object"&&r.kf)||{},updated:(r&&+r.updated)||0});
 let rec=norm(null);
 try{rec=norm(JSON.parse(localStorage.getItem(LS)||"null"))}catch(e){}
 const st=id=>rec.items[id]||{o:0,n:0,s:0,w:false};
@@ -635,6 +635,7 @@ function merge(a,b){
     const x=a.days[d]||{o:0,n:0},y=b.days[d]||{o:0,n:0};
     out.days[d]=(y.o+y.n)>(x.o+x.n)?y:x;
   }
+  for(const d of new Set([...Object.keys(a.kf),...Object.keys(b.kf)]))out.kf[d]=Math.max(+a.kf[d]||0,+b.kf[d]||0);
   for(const d of new Set([...Object.keys(a.gd),...Object.keys(b.gd)])){out.gd[d]=Math.max(+a.gd[d]||0,+b.gd[d]||0);
   }
   out.updated=Math.max(a.updated,b.updated);
@@ -795,7 +796,9 @@ function submitTyped(){
 function record(ok){
   const it=BY[S.list[S.i]],s={...st(it.id)};
   // まちがえたら あした、なおせたら 3日後に また出す
-  if(ok){s.o++;s.s=(s.s||0)+1;if(s.w&&s.s>=2)s.w=false;else if(s.w)s.t=today(-3)}else{s.n++;s.s=0;s.w=true;s.t=today(-1)}
+  // にがてを 2回つづけて正解して 消えたら「にがて やっつけた」（rec.kf = { 日付: 数 }。スタンプちょうも読む）
+  S.kfAt=S.c1At=-1;
+  if(ok){s.o++;s.s=(s.s||0)+1;if(s.w&&s.s>=2){s.w=false;S.kfAt=S.i;S.kf=(S.kf||0)+1;const d=today();rec.kf[d]=(rec.kf[d]||0)+1}else if(s.w){s.t=today(-3);S.c1At=S.i}}else{s.n++;s.s=0;s.w=true;s.t=today(-1)}
   rec.items[it.id]=s;
   const d=today(),dd=rec.days[d]||{o:0,n:0};rec.days[d]={o:dd.o+(ok?1:0),n:dd.n+(ok?0:1)};
   // まちがえた問題は、その回の さいごに もう一度。正解すれば「なおした」に数える
@@ -826,7 +829,7 @@ function showAnswer(fresh){
   $("tg").innerHTML=ruby(it);
   const self=S.sel==="w"&&!!$("pad");
   const head=ok?(self?"<b>書けた！</b>":"<b>せいかい！</b>"):(self?`つぎは 書けるように しよう。正しくは <b>${it.a}</b>`:`ざんねん。正しくは <b>${it.a}</b>`);
-  $("fbt").innerHTML=head+`<span class="ex">${explain(it)}</span>`;
+  $("fbt").innerHTML=head+`<span class="ex">${explain(it)}</span>`+(S.kfAt===S.i?`<span class="kf"><b>💪 にがて やっつけた！</b>前に まちがえた もんだいが、2回 つづけて できたよ。</span>`:S.c1At===S.i?`<span class="ex">にがて、あと 1回で やっつけられるよ！</span>`:"");
   const nb=$("next");nb.hidden=false;nb.textContent=S.i+1<S.list.length?"つぎへ":"けっかを見る";
   if(fresh)nb.focus({preventScroll:true});
 }
@@ -844,7 +847,7 @@ function renderResult(){
   const good=S.res.filter(r=>r.ok).length,tot=S.res.length,miss=S.res.filter(r=>!r.ok).map(r=>BY[r.id]);
   const msg=good===tot?"ぜんもん せいかい！":good>=tot*0.7?"よくできました！":"まちがえた漢字を もう一度 見てみよう。";
   $("q").innerHTML=`<span class="res" style="display:block">${good>=tot*0.7?hm("hm"):""}<span class="big">${good}<span> / ${tot}</span></span>
-    <p>${msg}</p>${S.gold?`<span class="gold" style="display:block"><b>🥇 きんの ハンコ！</b><p>${S.had?"今日の きんの ハンコは もう もらっているよ。また明日 ねらおう。":"まなびの スタンプちょうに 1こ おまけ。1回目で ていねいに 答えたね。"}</p></span>`:""}${S.fix?`<p>さいごに ${S.fix}もん なおしたね！</p>`:""}${!S.gold&&tot>=10?`<p style="font-size:15px">1回目で 8問 正かいすると、きんの ハンコが もらえるよ。</p>`:""}${miss.length?`<ul>${miss.map(it=>`<li><ruby>${it.m==="y"?it.t:it.a}<rt>${it.m==="y"?it.a:it.t}</rt></ruby></li>`).join("")}</ul>`:""}
+    <p>${msg}</p>${S.gold?`<span class="gold" style="display:block"><b>🥇 きんの ハンコ！</b><p>${S.had?"今日の きんの ハンコは もう もらっているよ。また明日 ねらおう。":"まなびの スタンプちょうに 1こ おまけ。1回目で ていねいに 答えたね。"}</p></span>`:""}${S.kf?`<span class="kf"><b>💪 にがてを ${S.kf}こ やっつけた！</b>これまでに ぜんぶで ${Object.values(rec.kf).reduce((a,b)=>a+b,0)}こ</span>`:""}${S.fix?`<p>さいごに ${S.fix}もん なおしたね！</p>`:""}${!S.gold&&tot>=10?`<p style="font-size:15px">1回目で 8問 正かいすると、きんの ハンコが もらえるよ。</p>`:""}${miss.length?`<ul>${miss.map(it=>`<li><ruby>${it.m==="y"?it.t:it.a}<rt>${it.m==="y"?it.a:it.t}</rt></ruby></li>`).join("")}</ul>`:""}
     <button class="btn" id="again">もう一回</button>${weak().length&&S.mode!=="w"?`<button class="btn alt" id="toweak">にがてをやる</button>`:""}</span>`;
   $("ask").textContent="";
 }
