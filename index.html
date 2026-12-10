@@ -47,7 +47,7 @@ h1 small{font:700 15px "Zen Maru Gothic",sans-serif;background:var(--hatink);col
 .held{pointer-events:none;opacity:.55;transition:opacity .2s}
 .tm{display:block;height:5px;width:100%;border-radius:3px;background:#ff8a80;opacity:.6;margin:8px 0 2px;animation:tm linear forwards}@keyframes tm{to{width:0}}
 .dots i.r{border-style:dashed}
-.re{display:inline-block;margin:0 0 4px;padding:1px 12px;border-radius:99px;background:#ff8a80;color:#2b1414;font-weight:700;font-size:15px}.re.rv{background:#8cc2ff;color:#0d2440}.kf{display:block;margin:8px 0;padding:8px 14px;border-radius:16px;background:light-dark(#f3e8ff,#33204d);border:3px solid #8e5bd8;font-size:15px}.kf b{display:block;font-size:20px;font-weight:900}
+.re{display:inline-block;margin:0 0 4px;padding:1px 12px;border-radius:99px;background:#ff8a80;color:#2b1414;font-weight:700;font-size:15px}.re.rv{background:#8cc2ff;color:#0d2440}.fb .ex.uvn,.uvn{color:var(--red);font-weight:700}#selfok.held{opacity:.45}.kf{display:block;margin:8px 0;padding:8px 14px;border-radius:16px;background:light-dark(#f3e8ff,#33204d);border:3px solid #8e5bd8;font-size:15px}.kf b{display:block;font-size:20px;font-weight:900}
 .gold{margin:8px 0;padding:8px 14px;border-radius:16px;background:#fff3c4;color:#3b2a06;border:3px solid #e8b400;font-size:16px}.gold b{display:block;font-size:22px}.gold p{margin:2px 0}
 .dots i.cur{border-color:var(--chalky);border-width:2px}
 .dots i.ok::after{content:"";position:absolute;inset:3px;border:2.5px solid #ff8a80;border-radius:50%}
@@ -164,7 +164,7 @@ details p{margin:6px 0}
     <details><summary>おうちの方へ</summary>
       <p>1回10問です。読み181問・書き153問・送りがな89問です。3年で習う200字が、すべて答えに出ます。まちがえた問題は「にがて」にたまり、2回つづけて正解すると消えます。にがては、まちがえた次の日から ふつうの回にも「ふくしゅう」として 3問まで まざります。</p>
       <p>送りがなは文化庁「送り仮名の付け方」の本則に合わせています。許容の書き方（例: 表わす）は正解にも不正解にも使っていません。</p>
-      <p>「こたえかた」を「書く」にすると、選択肢が出なくなります。読みと送りがなは「手で書く」か「キーボード」を選べます。手で書くときは、マスに指や Apple Pencil で書き、「こたえを見る」で正しい答えを赤で重ねて表示し、自分で「書けた」「まちがえた」をつけます。キーボードのときは自動で判定します。書きはいつも手で書きます。</p>
+      <p>「こたえかた」を「書く」にすると、選択肢が出なくなります。読みと送りがなは「手で書く」か「キーボード」を選べます。手で書くときは、マスに指や Apple Pencil で書き、「こたえを見る」で正しい答えを赤で重ねて表示し、自分で「書けた」「まちがえた」をつけます。キーボードのときは自動で判定します。書きはいつも手で書きます。「こたえを見る」は、マスに書いてからでないと押せません。答えを見たあと、書いた線と正しい字の形（マスを 8×8 に分けた線の量の並び）が大きくずれていると、「○ 書けた」を 3 秒押せなくし、それでも「書けた」にした問題は きんの ハンコと にがての「やっつけた」に数えません（数は まなびの「今週のようす」に出ます）。なぐり書き・何も書かない・小さすぎる字は見分けられますが、形の似た別の字や、とめ・はねの細かいちがいまでは見分けられません。</p>
       <p>キーボードでは 1〜4 で答え、Enter で次へ進めます。</p>
       <button class="reset" id="reset">記録をすべて消す</button>
     </details>
@@ -605,7 +605,7 @@ const BY={};ALL.forEach(it=>BY[it.id]=it);
 
 const LS="kanji3-rec-v1";
 const today=(o=0)=>{const d=new Date();d.setDate(d.getDate()-o);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
-const norm=r=>({v:1,items:(r&&typeof r.items==="object"&&r.items)||{},days:(r&&typeof r.days==="object"&&r.days)||{},gd:(r&&typeof r.gd==="object"&&r.gd)||{},kf:(r&&typeof r.kf==="object"&&r.kf)||{},updated:(r&&+r.updated)||0});
+const norm=r=>({v:1,items:(r&&typeof r.items==="object"&&r.items)||{},days:(r&&typeof r.days==="object"&&r.days)||{},gd:(r&&typeof r.gd==="object"&&r.gd)||{},uv:(r&&typeof r.uv==="object"&&r.uv)||{},kf:(r&&typeof r.kf==="object"&&r.kf)||{},updated:(r&&+r.updated)||0});
 let rec=norm(null);
 try{rec=norm(JSON.parse(localStorage.getItem(LS)||"null"))}catch(e){}
 const st=id=>rec.items[id]||{o:0,n:0,s:0,w:false};
@@ -636,6 +636,7 @@ function merge(a,b){
     out.days[d]=(y.o+y.n)>(x.o+x.n)?y:x;
   }
   for(const d of new Set([...Object.keys(a.kf),...Object.keys(b.kf)]))out.kf[d]=Math.max(+a.kf[d]||0,+b.kf[d]||0);
+  for(const d of new Set([...Object.keys(a.uv),...Object.keys(b.uv)]))out.uv[d]=Math.max(+a.uv[d]||0,+b.uv[d]||0);
   for(const d of new Set([...Object.keys(a.gd),...Object.keys(b.gd)])){out.gd[d]=Math.max(+a.gd[d]||0,+b.gd[d]||0);
   }
   out.updated=Math.max(a.updated,b.updated);
@@ -777,14 +778,37 @@ function clearPad(){
   document.querySelectorAll("#pad canvas").forEach(cv=>{const g=cv.getContext("2d");g.save();g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);g.restore()});
 }
 const REVTIP={k:"とめ・はね・画の数まで合っていたら「書けた」をおそう。",y:"文字の数、小さい「ゃ・ゅ・ょ・っ」、てん（゛）・まる（゜）まで合っていたら「書けた」をおそう。",o:"漢字のあとに書いた ひらがなが、文字の数まで ぴったり同じなら「書けた」をおそう。"};
+/* 「書く」の 自己採点を あまく しない。
+   1. 「こたえを見る」は 書いてから（書きは 全部の マス、読み・送りがなは どこかに）。
+   2. 見たあと、書いた線と 正しい字の 形が にているかを 大まかに しらべる（64×64 に ちぢめ、8×8 の マスごとの 線の量の ならびを くらべる）。
+      かさならなければ「○ 書けた」は 3 秒 押せず、押しても きんの ハンコと にがての 「やっつけた」には 数えない（rec.uv = { 日付: 回数 }） */
+const NM=64,inkOf=cv=>{const c=document.createElement("canvas");c.width=c.height=NM;const g=c.getContext("2d");g.drawImage(cv,0,0,NM,NM);const d=g.getImageData(0,0,NM,NM).data,o=new Uint8Array(NM*NM);for(let i=0;i<NM*NM;i++)o[i]=d[i*4+3]>40?1:0;return o};
+const glyphOf=(t,sq)=>{const c=document.createElement("canvas");c.width=c.height=NM;const g=c.getContext("2d"),fs=parseFloat(getComputedStyle(sq).fontSize)/(sq.clientWidth||1)*NM;g.font=`${fs}px "Klee One",serif`;g.textAlign="center";g.textBaseline="middle";g.fillStyle="#000";g.fillText(t,NM/2,NM/2+fs*.02);const d=g.getImageData(0,0,NM,NM).data,o=new Uint8Array(NM*NM);for(let i=0;i<NM*NM;i++)o[i]=d[i*4+3]>60?1:0;return o};
+const msum=m=>m.reduce((a,b)=>a+b,0);
+// マスを 8×8 に わけ、線の 多い ところの ならびが 正しい字と にているか（相関）。なぐり書き・小さすぎ・はしに よった字は ひくく なる
+const dens=m=>{const B=8,o=new Float32Array(B*B),z=NM/B;for(let y=0;y<NM;y++)for(let x=0;x<NM;x++)o[Math.floor(y/z)*B+Math.floor(x/z)]+=m[y*NM+x];return o};
+const corr=(a,b)=>{const n=a.length,ma=a.reduce((x,y)=>x+y)/n,mb=b.reduce((x,y)=>x+y)/n;let s=0,sa=0,sb=0;for(let i=0;i<n;i++){s+=(a[i]-ma)*(b[i]-mb);sa+=(a[i]-ma)**2;sb+=(b[i]-mb)**2}return s/Math.sqrt(sa*sb+1e-9)};
+const cellsOf=()=>[...document.querySelectorAll("#pad .sq")].map(sq=>({sq,t:sq.firstChild&&sq.firstChild.nodeType===3?sq.firstChild.textContent:"",k:inkOf(sq.querySelector("canvas"))}));
+function inkCheck(){
+  let bad=0;
+  for(const c of cellsOf()){const nk=msum(c.k);
+    if(!c.t){if(nk>20)bad++;continue}
+    if(nk<8||corr(dens(glyphOf(c.t,c.sq)),dens(c.k))<.45)bad++;
+  }
+  return!bad;
+}
 function reveal(){
   if(S.sel!==null||S.rev)return;
+  { const it0=BY[S.list[S.i]],cs=cellsOf(),inked=cs.map(c=>msum(c.k)>=8);
+    if(it0.m==="k"?!inked.every(Boolean):!inked.some(Boolean)){$("fbt").innerHTML=`<b>さきに マスに 書いてね。</b><span class="ex">${it0.m==="k"?"ぜんぶの マスに 書いてから「こたえを見る」を おそう。":"書いてから「こたえを見る」を おそう。"}</span>`;return}}
   S.rev=true;const it=BY[S.list[S.i]];
   $("pad").classList.add("show");$("tg").innerHTML=ruby(it);
   const sw=document.querySelector("#ch .inp");if(sw)sw.remove();
   $("wb").innerHTML=`<button class="btn ok" id="selfok">○ 書けた</button><button class="btn alt" id="selfng">× まちがえた</button>`;
-  $("fbt").innerHTML=`正しい答えを 赤で重ねました。<span class="ex">自分の字とくらべて、${REVTIP[it.m]}</span>`;
-  $("selfok").focus({preventScroll:true});
+  S.selfv=inkCheck();
+  $("fbt").innerHTML=`正しい答えを 赤で重ねました。<span class="ex">自分の字とくらべて、${REVTIP[it.m]}</span>`+(S.selfv?"":`<span class="ex uvn">赤い字と かさならない ところが あるよ。よく くらべてね。それでも「書けた」に すると、きんの ハンコと にがての「やっつけた」には かぞえないよ。</span>`);
+  if(!S.selfv){const b=$("selfok");b.disabled=true;b.classList.add("held");setTimeout(()=>{const x=$("selfok");if(x){x.disabled=false;x.classList.remove("held")}},3000);$("selfng").focus({preventScroll:true})}
+  else $("selfok").focus({preventScroll:true});
 }
 function submitTyped(){
   if(S.sel!==null||S.done)return;
@@ -797,12 +821,13 @@ function record(ok){
   const it=BY[S.list[S.i]],s={...st(it.id)};
   // まちがえたら あした、なおせたら 3日後に また出す
   // にがてを 2回つづけて正解して 消えたら「にがて やっつけた」（rec.kf = { 日付: 数 }。スタンプちょうも読む）
-  S.kfAt=S.c1At=-1;
-  if(ok){s.o++;s.s=(s.s||0)+1;if(s.w&&s.s>=2){s.w=false;S.kfAt=S.i;S.kf=(S.kf||0)+1;const d=today();rec.kf[d]=(rec.kf[d]||0)+1}else if(s.w){s.t=today(-3);S.c1At=S.i}}else{s.n++;s.s=0;s.w=true;s.t=today(-1)}
+  S.kfAt=S.c1At=-1;const u=S.uNow;S.uNow=false;
+  if(u){const d=today();rec.uv[d]=(rec.uv[d]||0)+1;S.uv=(S.uv||0)+1}
+  if(ok&&u){s.o++}else if(ok){s.o++;s.s=(s.s||0)+1;if(s.w&&s.s>=2){s.w=false;S.kfAt=S.i;S.kf=(S.kf||0)+1;const d=today();rec.kf[d]=(rec.kf[d]||0)+1}else if(s.w){s.t=today(-3);S.c1At=S.i}}else{s.n++;s.s=0;s.w=true;s.t=today(-1)}
   rec.items[it.id]=s;
   const d=today(),dd=rec.days[d]||{o:0,n:0};rec.days[d]={o:dd.o+(ok?1:0),n:dd.n+(ok?0:1)};
   // まちがえた問題は、その回の さいごに もう一度。正解すれば「なおした」に数える
-  S.ok[S.i]=ok;if(S.re[S.i]){if(ok)S.fix++}else{S.res.push({id:it.id,ok});if(!ok){S.list.push(it.id);S.re[S.list.length-1]=true}}
+  S.ok[S.i]=ok;if(S.re[S.i]){if(ok)S.fix++}else{S.res.push(u?{id:it.id,ok,u:1}:{id:it.id,ok});if(!ok){S.list.push(it.id);S.re[S.list.length-1]=true}}
   save();showAnswer(true);renderTabs();renderRec();renderDots();if(!ok)hold();
 }
 /* まちがえたら、2〜3.5 秒 「つぎへ」を押せない。正しい答えと説明を 読まずに 進むのを防ぐ */
@@ -813,9 +838,9 @@ function answer(k){
   if(S.sel!==null||S.done||!S.list.length)return;
   S.sel=k;S.okw=S.opts[k]===BY[S.list[S.i]].a;record(S.okw);
 }
-function grade(ok){
+function grade(ok,self){
   if(S.sel!==null||S.done||!S.list.length)return;
-  S.sel="w";S.okw=ok;record(ok);
+  S.sel="w";S.okw=ok;S.uNow=!!(self&&ok&&S.rev&&S.selfv===false);record(ok);
 }
 function showAnswer(fresh){
   const it=BY[S.list[S.i]],ok=S.okw;
@@ -838,7 +863,7 @@ function next(){
   S.i++;S.sel=null;S.val="";S.okw=null;S.rev=false;S.style=STYLE;
   if(S.i>=S.list.length){S.done=true;
     // 10 問のうち 8 問いじょうを 1 回目で正解した回は「きんの ハンコ」。まなびの スタンプちょうが 1 日 1 こ 足す
-    const d=today();S.gold=S.res.length>=10&&S.res.filter(r=>r.ok).length>=8;if(S.gold){S.had=(rec.gd[d]||0)>0;rec.gd[d]=(rec.gd[d]||0)+1;save()}
+    const d=today();S.gold=S.res.length>=10&&S.res.filter(r=>r.ok&&!r.u).length>=8;if(S.gold){S.had=(rec.gd[d]||0)>0;rec.gd[d]=(rec.gd[d]||0)+1;save()}
   }else{const it=BY[S.list[S.i]];S.opts=shuffle([it.a,...it.d])}
   render();
 }
@@ -847,7 +872,7 @@ function renderResult(){
   const good=S.res.filter(r=>r.ok).length,tot=S.res.length,miss=S.res.filter(r=>!r.ok).map(r=>BY[r.id]);
   const msg=good===tot?"ぜんもん せいかい！":good>=tot*0.7?"よくできました！":"まちがえた漢字を もう一度 見てみよう。";
   $("q").innerHTML=`<span class="res" style="display:block">${good>=tot*0.7?hm("hm"):""}<span class="big">${good}<span> / ${tot}</span></span>
-    <p>${msg}</p>${S.gold?`<span class="gold" style="display:block"><b>🥇 きんの ハンコ！</b><p>${S.had?"今日の きんの ハンコは もう もらっているよ。また明日 ねらおう。":"まなびの スタンプちょうに 1こ おまけ。1回目で ていねいに 答えたね。"}</p></span>`:""}${S.kf?`<span class="kf"><b>💪 にがてを ${S.kf}こ やっつけた！</b>これまでに ぜんぶで ${Object.values(rec.kf).reduce((a,b)=>a+b,0)}こ</span>`:""}${S.fix?`<p>さいごに ${S.fix}もん なおしたね！</p>`:""}${!S.gold&&tot>=10?`<p style="font-size:15px">1回目で 8問 正かいすると、きんの ハンコが もらえるよ。</p>`:""}${miss.length?`<ul>${miss.map(it=>`<li><ruby>${it.m==="y"?it.t:it.a}<rt>${it.m==="y"?it.a:it.t}</rt></ruby></li>`).join("")}</ul>`:""}
+    <p>${msg}</p>${S.gold?`<span class="gold" style="display:block"><b>🥇 きんの ハンコ！</b><p>${S.had?"今日の きんの ハンコは もう もらっているよ。また明日 ねらおう。":"まなびの スタンプちょうに 1こ おまけ。1回目で ていねいに 答えたね。"}</p></span>`:""}${S.kf?`<span class="kf"><b>💪 にがてを ${S.kf}こ やっつけた！</b>これまでに ぜんぶで ${Object.values(rec.kf).reduce((a,b)=>a+b,0)}こ</span>`:""}${S.fix?`<p>さいごに ${S.fix}もん なおしたね！</p>`:""}${S.uv?`<p>赤い字と ずれていたけど「書けた」に した もんだい: ${S.uv}もん。おうちの人に 見せてね。</p>`:""}${!S.gold&&tot>=10?`<p style="font-size:15px">1回目で 8問 正かいすると、きんの ハンコが もらえるよ。</p>`:""}${miss.length?`<ul>${miss.map(it=>`<li><ruby>${it.m==="y"?it.t:it.a}<rt>${it.m==="y"?it.a:it.t}</rt></ruby></li>`).join("")}</ul>`:""}
     <button class="btn" id="again">もう一回</button>${weak().length&&S.mode!=="w"?`<button class="btn alt" id="toweak">にがてをやる</button>`:""}</span>`;
   $("ask").textContent="";
 }
@@ -867,7 +892,7 @@ $("ch").addEventListener("click",e=>{
   else if(b.id==="sub")submitTyped();
   else if(b.id==="clr")clearPad();
   else if(b.id==="rev")reveal();
-  else if(b.id==="selfok")grade(true);
+  else if(b.id==="selfok")grade(true,1);
   else if(b.id==="selfng")grade(false);
   else if(b.dataset.i&&b.dataset.i!==INP&&S.sel===null&&!S.rev){INP=b.dataset.i;try{localStorage.setItem("kanji3-input",INP)}catch(x){}render()}
 });
